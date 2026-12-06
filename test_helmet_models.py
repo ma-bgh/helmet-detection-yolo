@@ -15,19 +15,22 @@ IMAGE_PATH = r"test_image.png"
 CONFIDENCE = 0.25
 OUTPUT_DIR = "comparison_results"
 
-
+#تعریف تابع تست یک مدل
 def test_single_model(model_path: str, image_path: str, conf: float = 0.25):
     model = YOLO(model_path)
-
+#شروع اندازه گیری زمان و اجرای تشخیص اشیا
     start = time.time()
     results = model.predict(
         source=image_path,
         conf=conf,
         imgsz=640,
+        #غیرفعال کردن گزارش‌های اضافی
         verbose=False
     )[0]
+    #محاسبه زمان اجرای مدل
     elapsed = time.time() - start
 
+    #ایجاد دیکشنری شمارش اشیا
     counts = {}
     if results.boxes is not None and len(results.boxes) > 0:
         names = results.names
@@ -35,6 +38,7 @@ def test_single_model(model_path: str, image_path: str, conf: float = 0.25):
             name = names[int(cls_id)]
             counts[name] = counts.get(name, 0) + 1
 
+    #رسم Bounding Box روی تصویر
     annotated = results.plot(line_width=2, conf=True)
     return annotated, counts, elapsed, results
 
@@ -45,6 +49,7 @@ def main():
         print(f"[Error] Image not found: {IMAGE_PATH}")
         return
 
+    #ایجاد پوشه خروجی
     out_dir = Path(OUTPUT_DIR)
     out_dir.mkdir(exist_ok=True)
 
@@ -53,8 +58,10 @@ def main():
     print("=" * 60)
     print(f"Test image: {IMAGE_PATH}\n")
 
+    #ایجاد دیکشنری نتایج
     all_results = {}
 
+    #اجرای تست برای هر سه مدل
     for model_name, model_path in MODELS.items():
         path = Path(model_path)
         if not path.exists():
@@ -83,12 +90,15 @@ def main():
         print("No models were tested. Check model paths.")
         return
 
+    #ایجاد نمودار مقایسه‌ای
     n = len(all_results)
     fig, axes = plt.subplots(1, n, figsize=(6 * n, 6))
 
+    #اگر فقط یک مدل تست شده باشد، خروجی plt.subplots() ممکن است به‌جای آرایه، یک شیء محور منفرد باشد.
     if n == 1:
         axes = [axes]
 
+    #نمایش تصویر خروجی هر مدل
     for ax, (name, data) in zip(axes, all_results.items()):
         img_rgb = cv2.cvtColor(data["annotated"], cv2.COLOR_BGR2RGB)
         ax.imshow(img_rgb)
@@ -108,6 +118,7 @@ def main():
     plt.show()
 
     print("=" * 60)
+    #نمایش جدول نهایی مقایسه
     print("Summary:")
     print("-" * 60)
     print(f"{'Model':<12} {'Time (s)':<10} {'Detections'}")
@@ -118,6 +129,6 @@ def main():
     print("=" * 60)
     print(f"\nResults saved in: {out_dir.resolve()}")
 
-
+#اجرای برنامه
 if __name__ == "__main__":
     main()
