@@ -70,6 +70,7 @@ def main():
             continue
 
         print(f"Testing model: {model_name} ...")
+        #در این قسمت تابعی که قبلاً تعریف کردیم فراخوانی می‌شود
         annotated, counts, elapsed, _ = test_single_model(
             model_path, str(img_path), conf=CONFIDENCE
         )
