@@ -12,6 +12,7 @@ MODELS = {
 }
 
 IMAGE_PATH = r"test_image.png"
+#آستانه اطمینان مدل برای پذیرش تشخیص است.
 CONFIDENCE = 0.25
 OUTPUT_DIR = "comparison_results"
 
